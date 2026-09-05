@@ -1,0 +1,16 @@
+package VendingMachine.state;
+
+import VendingMachine.VendingMachine;
+import VendingMachine.enums.Coin;
+
+public abstract class VendingMachineState {
+    VendingMachine machine;
+    VendingMachineState(VendingMachine vendingMachine){
+        this.machine = vendingMachine;
+    }
+
+    public abstract void insertCoin(Coin coin);
+    public abstract void selectItem(String code);
+    public abstract void dispense();
+    public abstract void refund();
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cricbuzz LLD — Flowchart</title>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "neutral",
+      flowchart: { curve: "basis", htmlLabels: true, padding: 12 },
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #1a1a1a;
+      --card: #ffffff;
+      --accent: #2c5f4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(160deg, #f4f1ea 0%, #e8efe9 50%, #f0ebe3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+    }
+    header {
+      max-width: 960px;
+      margin: 0 auto 1.5rem;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    p { margin: 0; opacity: 0.75; font-size: 0.95rem; }
+    .panel {
+      max-width: 960px;
+      margin: 0 auto 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+      overflow-x: auto;
+    }
+    h2 {
+      max-width: 960px;
+      margin: 2rem auto 0.75rem;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .mermaid { display: flex; justify-content: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cricbuzz LLD Flow</h1>
+    <p>Open this HTML in a browser to see the diagrams rendered (not as Mermaid text).</p>
+  </header>
+
+  <h2>1. Architecture (board-style)</h2>
+  <div class="panel">
+    <pre class="mermaid">
+flowchart TD
+    Main --> Match
+    Team --> PlayerBattingController
+    Team --> PlayerBowlingController
+
+    Match --> Inning
+    PlayerBattingController --> Inning
+    PlayerBowlingController --> Inning
+    MatchType --> Inning
+
+    Inning --> Over
+    Over --> Ball
+    Ball --> Observers
+
+    Observers --> BattingCard
+    Observers --> BowlingCard
+
+    style Main fill:#eef2f0,stroke:#2c5f4a
+    style Match fill:#eef2f0,stroke:#2c5f4a
+    style Team fill:#eef2f0,stroke:#2c5f4a
+    style PlayerBattingController fill:#eef2f0,stroke:#2c5f4a
+    style PlayerBowlingController fill:#eef2f0,stroke:#2c5f4a
+    style MatchType fill:#eef2f0,stroke:#2c5f4a
+    style Inning fill:#eef2f0,stroke:#2c5f4a
+    style Over fill:#eef2f0,stroke:#2c5f4a
+    style Ball fill:#eef2f0,stroke:#2c5f4a
+    style Observers fill:#eef2f0,stroke:#2c5f4a
+    style BattingCard fill:#eef2f0,stroke:#2c5f4a
+    style BowlingCard fill:#eef2f0,stroke:#2c5f4a
+    </pre>
+  </div>
+
+  <h2>2. Runtime flow</h2>
+  <div class="panel">
+    <pre class="mermaid">
+flowchart TD
+    A[Main.main] --> B[addTeam India / Pakistan]
+    B --> C[new Match + T20Match]
+    C --> D[Match.startMatch]
+    D --> E[Toss]
+    E --> F["Inning 1 start(-1)"]
+    F --> G["Inning 2 start(target)"]
+    G --> H[Print scorecards / winner]
+
+    F --> I[chooseNextBatsman]
+    G --> I
+    I --> J{More overs?}
+    J -->|yes| K[nextBowler]
+    K --> L[Over.startOver]
+    L --> M[Ball.completeBall × 6]
+    M --> N[Notify Observers]
+    N --> O[Update ScoreCards]
+    O --> P{Chase / all out?}
+    P -->|no| Q[Swap strike]
+    Q --> J
+    P -->|yes| R[End innings]
+    J -->|no| R
+    </pre>
+  </div>
+
+  <h2>3. One ball sequence</h2>
+  <div class="panel">
+    <pre class="mermaid">
+sequenceDiagram
+    participant Inn as Inning
+    participant Bowl as BowlingController
+    participant Over as Over
+    participant Ball as Ball
+    participant Obs as Observers
+
+    Inn->>Bowl: getNextBowler(max)
+    Inn->>Over: startOver(...)
+    loop 6 legal balls
+        Over->>Ball: completeBall(...)
+        Ball->>Obs: update batting + bowling cards
+    end
+    Inn->>Inn: swap strike end of over
+    </pre>
+  </div>
+</body>
+</html>
